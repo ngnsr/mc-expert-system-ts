@@ -16,6 +16,7 @@ export class CraftingCLI {
     console.log("- is minecraft:stick part_of minecraft:iron_pickaxe");
     console.log("- what are tool_concept");
     console.log("- what is minecraft:crafting_table made of");
+    console.log("- what can i use minecraft:iron_pickaxe for");
     console.log("- what contains minecraft:iron_ingot");
     console.log("- exit\n");
 
@@ -108,6 +109,21 @@ export class CraftingCLI {
           console.log(`'${item}' is used in or part of:`);
           composites.forEach((c) => console.log(`- ${c.name} (${c.id})`));
         }
+      } else if (lower.startsWith("what can i use ")) {
+        const item = lower
+          .replace("what can i use ", "")
+          .replace(" for", "")
+          .trim();
+        const usedForRelations = this.expert.usedFor(item) ?? [];
+        if (usedForRelations.length === 0) {
+          console.log(`No items are used for '${item}'`);
+        } else {
+          console.log(`${item} can be used for:`);
+          usedForRelations.forEach((r) => {
+            const targetConcept = this.expert.getConcept(r.to);
+            console.log(`- ${targetConcept?.name || r.to} (${r.to})`);
+          });
+        }
       } else {
         console.log("Unknown command. Try:");
         console.log("- how to craft minecraft:diamond_pickaxe");
@@ -115,7 +131,8 @@ export class CraftingCLI {
         console.log("- is minecraft:stick part_of minecraft:iron_pickaxe");
         console.log("- what are tool_concept");
         console.log("- what is minecraft:crafting_table made of");
-        console.log("- what contains minecraft:iron_ingot");
+        console.log("- what contains minecraft:iron_pickron_ingot");
+        console.log("- what can i use minecraft:iron_pickaxe for");
         console.log("- exit");
       }
 

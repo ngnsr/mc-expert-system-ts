@@ -26,6 +26,12 @@ export class ExpertSystem {
     return this.concepts.get(id);
   }
 
+  usedFor(item: string): Relation[] | undefined {
+    return this.relations.filter(
+      (r) => r.from === item && r.type === "used_for"
+    );
+  }
+
   addRelation(fromId: string, toId: string, type: string) {
     if (
       fromId === "minecraft:air" ||
@@ -58,7 +64,6 @@ export class ExpertSystem {
     // Tangible Elements:
     this.addConcept(new Concept("item_concept", "Item Concept"));
     this.addConcept(new Concept("block_concept", "Block Concept"));
-    this.addConcept(new Concept("entity_concept", "Entity Concept"));
     this.addConcept(new Concept("structure_concept", "Structure Concept")); // НОВИЙ
 
     // Abstract Concepts:
@@ -73,11 +78,11 @@ export class ExpertSystem {
     // --- Item Concept Subcategories (8 класів) ---
     this.addConcept(new Concept("tool_concept", "Tool Concept"));
     this.addConcept(new Concept("weapon_concept", "Weapon Concept"));
-    this.addConcept(new Concept("armor_concept", "Armor Concept")); // НОВИЙ
+    this.addConcept(new Concept("armor_concept", "Armor Concept"));
     this.addConcept(new Concept("material_concept", "Material Concept"));
     this.addConcept(new Concept("food_item_concept", "Food Item Concept"));
-    this.addConcept(new Concept("potion_concept", "Potion Concept")); // НОВИЙ
-    this.addConcept(new Concept("decoration_concept", "Decoration Concept")); // НОВИЙ
+    this.addConcept(new Concept("potion_concept", "Potion Concept"));
+    this.addConcept(new Concept("decoration_concept", "Decoration Concept"));
     this.addConcept(
       new Concept("transportation_concept", "Transportation Concept")
     ); // НОВИЙ
@@ -93,11 +98,6 @@ export class ExpertSystem {
     this.addConcept(
       new Concept("functional_block_concept", "Functional Block Concept")
     ); // НОВИЙ
-
-    // --- Entity Concept Subcategories (3 класи) ---
-    this.addConcept(new Concept("hostile_mob_concept", "Hostile Mob Concept")); // НОВИЙ
-    this.addConcept(new Concept("passive_mob_concept", "Passive Mob Concept")); // НОВИЙ
-    this.addConcept(new Concept("npc_concept", "NPC Concept")); // НОВИЙ
 
     // --- Recipe Type Subcategories (2 класи) ---
     this.addConcept(
@@ -124,11 +124,7 @@ export class ExpertSystem {
     // Рівень 1 -> 2
     this.addRelation("item_concept", "tangible_element", "is_a");
     this.addRelation("block_concept", "tangible_element", "is_a");
-    this.addRelation("entity_concept", "tangible_element", "is_a");
-    this.addRelation("structure_concept", "tangible_element", "is_a");
     this.addRelation("recipe_type_concept", "abstract_concept", "is_a");
-    this.addRelation("biome_concept", "abstract_concept", "is_a");
-    this.addRelation("mechanic_concept", "abstract_concept", "is_a");
 
     // Рівень 2 -> 3 (Item subcategories)
     this.addRelation("tool_concept", "item_concept", "is_a");
@@ -143,13 +139,7 @@ export class ExpertSystem {
     // Рівень 2 -> 3 (Block subcategories)
     this.addRelation("ore_concept", "block_concept", "is_a");
     this.addRelation("natural_block_concept", "block_concept", "is_a");
-    this.addRelation("crafted_block_concept", "block_concept", "is_a");
     this.addRelation("functional_block_concept", "block_concept", "is_a");
-
-    // Рівень 2 -> 3 (Entity subcategories)
-    this.addRelation("hostile_mob_concept", "entity_concept", "is_a");
-    this.addRelation("passive_mob_concept", "entity_concept", "is_a");
-    this.addRelation("npc_concept", "entity_concept", "is_a");
 
     // Рівень 2 -> 3 (Recipe subcategories)
     this.addRelation("crafting_recipe_type", "recipe_type_concept", "is_a");
@@ -352,28 +342,31 @@ export class ExpertSystem {
       "minecraft:obsidian",
       "used_for"
     );
-    this.addRelation("minecraft:axe", "minecraft:oak_log", "used_for");
-    this.addRelation("minecraft:sword", "hostile_mob_concept", "used_for");
-    this.addRelation("minecraft:hoe", "minecraft:farmland", "used_for");
-    this.addRelation("minecraft:shears", "minecraft:wool", "used_for");
 
-    // ============================================================
-    // ДОДАТКОВІ ПРИКЛАДИ PART_OF (ручні зв'язки)
-    // ============================================================
-    // Блоки та їх компоненти
-    this.addRelation("minecraft:iron_ingot", "minecraft:iron_block", "part_of");
-    this.addRelation("minecraft:gold_ingot", "minecraft:gold_block", "part_of");
-    this.addRelation("minecraft:diamond", "minecraft:diamond_block", "part_of");
-
-    // Інструменти та їх компоненти (якщо не з рецептів)
-    this.addRelation("minecraft:stick", "minecraft:wooden_pickaxe", "part_of");
-    this.addRelation("minecraft:stick", "minecraft:wooden_sword", "part_of");
     this.addRelation(
-      "minecraft:iron_ingot",
       "minecraft:iron_pickaxe",
-      "part_of"
+      "minecraft:iron_ore",
+      "used_for"
     );
-    this.addRelation("minecraft:diamond", "minecraft:diamond_sword", "part_of");
+    this.addRelation(
+      "minecraft:iron_pickaxe",
+      "minecraft:coal_ore",
+      "used_for"
+    );
+    this.addRelation(
+      "minecraft:diamond_pickaxe",
+      "minecraft:obsidian",
+      "used_for"
+    );
+    this.addRelation(
+      "minecraft:diamond_pickaxe",
+      "minecraft:diamond_ore",
+      "used_for"
+    );
+    this.addRelation("minecraft:iron_axe", "minecraft:oak_log", "used_for");
+    this.addRelation("minecraft:iron_axe", "minecraft:birch_log", "used_for");
+    this.addRelation("minecraft:iron_hoe", "minecraft:wheat_seeds", "used_for");
+    this.addRelation("minecraft:iron_hoe", "minecraft:carrot", "used_for");
   }
 
   findRecipesByResult(itemName: string): Recipe[] {
