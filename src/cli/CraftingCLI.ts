@@ -14,7 +14,7 @@ export class CraftingCLI {
     console.log("- how to craft minecraft:iron_pickaxe");
     console.log("- what can i make using minecraft:iron_ingot");
     console.log("- is minecraft:stick part_of minecraft:iron_pickaxe");
-    console.log("- what are tools");
+    console.log("- what are tool_concept");
     console.log("- what is minecraft:crafting_table made of");
     console.log("- what contains minecraft:iron_ingot");
     console.log("- exit\n");
